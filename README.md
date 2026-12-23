@@ -4,14 +4,14 @@ A simple Python 3 command-line application to track books, reading progress, and
 
 ## Student Info
 
-- **Name:** [Your Name]
-- **Student ID:** [Your Student ID]
-- **Course:** SE307-51
+- **Name:** Elif DALMIŞ
+- **Student ID:** 230201082
+- **Course:** SE307
 
 ## Links
 
-- **Google Colab:** [Colab Link Placeholder]
-- **Demo Video:** [Video Link Placeholder]
+- **Google Colab:** 
+- **Demo Video:**
 
 ## Planned Folder Structure
 
