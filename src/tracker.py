@@ -166,3 +166,104 @@ def log_reading_session(
 
     save_books(books_df)
     return new_log
+
+
+def finish_book(
+    book_id: int,
+    end_date: str,
+    rating: int,
+    note: str,
+    is_favorite: bool = False,
+) -> dict[str, Any]:
+    """
+    Mark a book as completed with an end date, rating (1-5), note (max 250 chars),
+    and optional favorite flag (at most 3 favorite books total).
+
+    Raises ValueError if inputs are invalid, the book_id does not exist,
+    or marking as favorite would exceed the limit of 3 favorite books.
+    """
+    clean_end_date = str(end_date).strip()
+    if not clean_end_date:
+        raise ValueError("End date cannot be empty.")
+
+    if isinstance(rating, bool):
+        raise ValueError("Rating must be an integer between 1 and 5.")
+    try:
+        clean_rating = int(rating)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Rating must be an integer between 1 and 5.") from exc
+    if isinstance(rating, float) and rating != clean_rating:
+        raise ValueError("Rating must be an integer between 1 and 5.")
+    if not 1 <= clean_rating <= 5:
+        raise ValueError("Rating must be between 1 and 5.")
+
+    clean_note = "" if note is None else str(note).strip()
+    if len(clean_note) > 250:
+        raise ValueError("Note cannot exceed 250 characters.")
+
+    target_book_id = int(book_id)
+    books_df = load_books()
+    book_mask = books_df["id"] == target_book_id
+    if books_df.empty or not book_mask.any():
+        raise ValueError(f"Book with id {target_book_id} not found.")
+
+    favorite_flag = bool(is_favorite)
+    if favorite_flag:
+        other_favorites = int(
+            books_df.loc[~book_mask, "is_favorite"].fillna(False).astype(bool).sum()
+        )
+        if other_favorites >= 3:
+            raise ValueError("Cannot have more than 3 favorite books.")
+
+    books_df["end_date"] = books_df["end_date"].astype("object")
+    books_df["note"] = books_df["note"].astype("object")
+
+    total_pages = int(books_df.loc[book_mask, "total_pages"].iloc[0])
+    books_df.loc[book_mask, "pages_read"] = total_pages
+    books_df.loc[book_mask, "status"] = "Completed"
+    books_df.loc[book_mask, "end_date"] = clean_end_date
+    books_df.loc[book_mask, "rating"] = clean_rating
+    books_df.loc[book_mask, "note"] = clean_note
+    books_df.loc[book_mask, "is_favorite"] = favorite_flag
+
+    save_books(books_df)
+    return books_df.loc[book_mask].iloc[0].to_dict()
+
+
+def filter_books(
+    df: pd.DataFrame,
+    status: Any = None,
+    genre: Any = None,
+    author: Any = None,
+) -> pd.DataFrame:
+    """
+    Filter a books DataFrame by status, genre, and/or author.
+
+    Matching is case-insensitive; status and genre match exact values, while
+    author matches substrings. Returns a filtered copy of the DataFrame.
+    """
+    filtered = df.copy()
+    if filtered.empty:
+        return filtered
+
+    if status is not None and str(status).strip():
+        clean_status = str(status).strip().casefold()
+        filtered = filtered[
+            filtered["status"].fillna("").astype(str).str.strip().str.casefold() == clean_status
+        ]
+
+    if genre is not None and str(genre).strip():
+        clean_genre = str(genre).strip().casefold()
+        filtered = filtered[
+            filtered["genre"].fillna("").astype(str).str.strip().str.casefold() == clean_genre
+        ]
+
+    if author is not None and str(author).strip():
+        clean_author = str(author).strip()
+        filtered = filtered[
+            filtered["author"].fillna("").astype(str).str.contains(
+                clean_author, case=False, na=False, regex=False
+            )
+        ]
+
+    return filtered
