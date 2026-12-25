@@ -365,3 +365,298 @@ def plot_profile_overview(
     )
 
     return fig
+
+
+from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
+
+try:
+    from src.stats import stats_by_author, stats_by_genre
+except ImportError:
+    from stats import stats_by_author, stats_by_genre
+
+
+def _style_chart_axes(ax: plt.Axes, grid_axis: str = "x") -> None:
+    """Apply clean library-theme styling to a standard Matplotlib chart axes."""
+    ax.set_facecolor(CARD_BG)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(CARD_BORDER)
+    ax.spines["bottom"].set_color(CARD_BORDER)
+    ax.tick_params(colors=TEXT_DARK, labelsize=9.5)
+    ax.grid(axis=grid_axis, color=DIVIDER_COLOR, linestyle="--", linewidth=0.9, alpha=0.9)
+    ax.set_axisbelow(True)
+
+
+def plot_genres_chart(books_df: Any) -> Figure:
+    """
+    Create a horizontal bar chart of completed books per genre, highlighting the top 3.
+
+    Returns the Matplotlib Figure object without calling plt.show().
+    """
+    df = stats_by_genre(books_df)
+
+    if df.empty:
+        fig, ax = plt.subplots(figsize=(8.5, 4.2), dpi=120, facecolor=BG_COLOR)
+        ax.set_facecolor(CARD_BG)
+        for spine in ax.spines.values():
+            spine.set_color(CARD_BORDER)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title(
+            "Completed Books by Genre",
+            fontsize=14,
+            fontweight="bold",
+            color=TEXT_DARK,
+            family=FONT_FAMILY,
+            pad=14,
+        )
+        ax.text(
+            0.5,
+            0.5,
+            "No completed books to display yet.",
+            ha="center",
+            va="center",
+            fontsize=11,
+            color=TEXT_MUTED,
+            style="italic",
+            family=FONT_FAMILY,
+            transform=ax.transAxes,
+        )
+        fig.tight_layout()
+        return fig
+
+    n_genres = len(df)
+    fig_height = max(4.2, 0.52 * n_genres + 1.8)
+    fig, ax = plt.subplots(figsize=(9.5, fig_height), dpi=120, facecolor=BG_COLOR)
+    _style_chart_axes(ax, grid_axis="x")
+
+    # Reverse order so the highest-ranked genre appears at the top
+    df_plot = df.iloc[::-1].reset_index(drop=True)
+    ranks = [n_genres - 1 - i for i in range(n_genres)]
+    other_color = "#96A89F"
+    bar_colors = [ACCENT_COLOR if rank < 3 else other_color for rank in ranks]
+
+    bars = ax.barh(
+        df_plot["genre"],
+        df_plot["completed_books"],
+        color=bar_colors,
+        edgecolor="none",
+        height=0.62,
+        zorder=3,
+    )
+
+    max_count = max(int(df_plot["completed_books"].max()), 1)
+    ax.set_xlim(0, max_count * 1.42)
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+
+    label_offset = max_count * 0.025
+    for bar, (_, row) in zip(bars, df_plot.iterrows()):
+        count = int(row["completed_books"])
+        pages = int(row["total_pages"])
+        book_word = "book" if count == 1 else "books"
+        ax.text(
+            bar.get_width() + label_offset,
+            bar.get_y() + bar.get_height() / 2,
+            f"{count} {book_word} ({pages:,} pp.)",
+            va="center",
+            ha="left",
+            fontsize=8.8,
+            color=TEXT_DARK,
+            family=FONT_FAMILY,
+        )
+
+    ax.set_xlabel(
+        "Completed Books",
+        fontsize=10,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        labelpad=8,
+    )
+    ax.set_title(
+        "Completed Books by Genre",
+        fontsize=14,
+        fontweight="bold",
+        color=TEXT_DARK,
+        family=FONT_FAMILY,
+        loc="left",
+        pad=22,
+    )
+    ax.text(
+        0.0,
+        1.02,
+        "Top 3 genres highlighted by completed book count",
+        transform=ax.transAxes,
+        fontsize=9,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        va="bottom",
+    )
+
+    legend_handles = [Patch(facecolor=ACCENT_COLOR, label="Top 3 Genres")]
+    if n_genres > 3:
+        legend_handles.append(Patch(facecolor=other_color, label="Other Genres"))
+    ax.legend(
+        handles=legend_handles,
+        frameon=True,
+        facecolor=CARD_BG,
+        edgecolor=CARD_BORDER,
+        fontsize=8.8,
+        loc="lower right",
+    )
+
+    fig.tight_layout()
+    return fig
+
+
+def plot_authors_chart(books_df: Any) -> Figure:
+    """
+    Create a side-by-side horizontal bar chart of completed books and total pages by author.
+
+    Returns the Matplotlib Figure object without calling plt.show().
+    """
+    df = stats_by_author(books_df)
+
+    if df.empty:
+        fig, ax = plt.subplots(figsize=(9.5, 4.2), dpi=120, facecolor=BG_COLOR)
+        ax.set_facecolor(CARD_BG)
+        for spine in ax.spines.values():
+            spine.set_color(CARD_BORDER)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title(
+            "Completed Books & Pages by Author",
+            fontsize=14,
+            fontweight="bold",
+            color=TEXT_DARK,
+            family=FONT_FAMILY,
+            pad=14,
+        )
+        ax.text(
+            0.5,
+            0.5,
+            "No completed books to display yet.",
+            ha="center",
+            va="center",
+            fontsize=11,
+            color=TEXT_MUTED,
+            style="italic",
+            family=FONT_FAMILY,
+            transform=ax.transAxes,
+        )
+        fig.tight_layout()
+        return fig
+
+    n_authors = len(df)
+    fig_height = max(4.4, 0.50 * n_authors + 1.8)
+    fig, (ax_books, ax_pages) = plt.subplots(
+        1,
+        2,
+        figsize=(11.5, fig_height),
+        dpi=120,
+        sharey=True,
+        facecolor=BG_COLOR,
+    )
+
+    _style_chart_axes(ax_books, grid_axis="x")
+    _style_chart_axes(ax_pages, grid_axis="x")
+
+    y_pos = list(range(n_authors))
+    authors = df["author"].tolist()
+    counts = df["completed_books"].tolist()
+    pages_list = df["total_pages"].tolist()
+
+    bars_books = ax_books.barh(
+        y_pos,
+        counts,
+        color=PRIMARY_COLOR,
+        edgecolor="none",
+        height=0.62,
+        zorder=3,
+    )
+    bars_pages = ax_pages.barh(
+        y_pos,
+        pages_list,
+        color=ACCENT_COLOR,
+        edgecolor="none",
+        height=0.62,
+        zorder=3,
+    )
+
+    ax_books.set_yticks(y_pos)
+    ax_books.set_yticklabels(authors, fontsize=9.2, color=TEXT_DARK, family=FONT_FAMILY)
+    ax_books.invert_yaxis()
+
+    max_books = max(int(max(counts)), 1)
+    max_pages = max(int(max(pages_list)), 1)
+
+    ax_books.set_xlim(0, max_books * 1.28)
+    ax_books.xaxis.set_major_locator(MaxNLocator(integer=True))
+    ax_pages.set_xlim(0, max_pages * 1.28)
+
+    for bar, count in zip(bars_books, counts):
+        ax_books.text(
+            bar.get_width() + max_books * 0.03,
+            bar.get_y() + bar.get_height() / 2,
+            f"{int(count)}",
+            va="center",
+            ha="left",
+            fontsize=8.8,
+            color=TEXT_DARK,
+            family=FONT_FAMILY,
+        )
+
+    for bar, pages in zip(bars_pages, pages_list):
+        ax_pages.text(
+            bar.get_width() + max_pages * 0.03,
+            bar.get_y() + bar.get_height() / 2,
+            f"{int(pages):,}",
+            va="center",
+            ha="left",
+            fontsize=8.8,
+            color=TEXT_DARK,
+            family=FONT_FAMILY,
+        )
+
+    ax_books.set_title(
+        "Completed Books",
+        fontsize=11.5,
+        fontweight="bold",
+        color=PRIMARY_COLOR,
+        family=FONT_FAMILY,
+        pad=10,
+    )
+    ax_books.set_xlabel(
+        "Number of Books",
+        fontsize=9.5,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        labelpad=6,
+    )
+
+    ax_pages.set_title(
+        "Total Pages Read",
+        fontsize=11.5,
+        fontweight="bold",
+        color=ACCENT_COLOR,
+        family=FONT_FAMILY,
+        pad=10,
+    )
+    ax_pages.set_xlabel(
+        "Total Pages",
+        fontsize=9.5,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        labelpad=6,
+    )
+
+    fig.suptitle(
+        "Completed Books & Pages by Author",
+        fontsize=14,
+        fontweight="bold",
+        color=TEXT_DARK,
+        family=FONT_FAMILY,
+        y=0.98,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.92])
+    return fig
