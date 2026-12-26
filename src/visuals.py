@@ -660,3 +660,213 @@ def plot_authors_chart(books_df: Any) -> Figure:
     )
     fig.tight_layout(rect=[0, 0, 1, 0.92])
     return fig
+
+
+def _empty_trend_figure(title: str, message: str = "No reading session data to display yet.") -> Figure:
+    """Create a styled empty-state Matplotlib figure for trend charts."""
+    fig, ax = plt.subplots(figsize=(9.5, 4.4), dpi=120, facecolor=BG_COLOR)
+    ax.set_facecolor(CARD_BG)
+    for spine in ax.spines.values():
+        spine.set_color(CARD_BORDER)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_title(
+        title,
+        fontsize=14,
+        fontweight="bold",
+        color=TEXT_DARK,
+        family=FONT_FAMILY,
+        pad=14,
+    )
+    ax.text(
+        0.5,
+        0.5,
+        message,
+        ha="center",
+        va="center",
+        fontsize=11,
+        color=TEXT_MUTED,
+        style="italic",
+        family=FONT_FAMILY,
+        transform=ax.transAxes,
+    )
+    fig.tight_layout()
+    return fig
+
+
+def plot_reading_speed_trend(period_df: Any) -> Figure:
+    """
+    Create a line chart of reading speed (pages/hour) over time from a period summary.
+
+    Returns the Matplotlib Figure object without calling plt.show().
+    """
+    if (
+        period_df is None
+        or getattr(period_df, "empty", True)
+        or "period" not in period_df.columns
+        or "reading_speed_pph" not in period_df.columns
+    ):
+        return _empty_trend_figure("Reading Speed Over Time")
+
+    df = period_df.copy().sort_values(by="period", ascending=True).reset_index(drop=True)
+    periods = df["period"].astype(str).tolist()
+    speeds = [float(v) for v in df["reading_speed_pph"].fillna(0)]
+    x_idx = list(range(len(periods)))
+
+    fig, ax = plt.subplots(figsize=(9.8, 4.6), dpi=120, facecolor=BG_COLOR)
+    _style_chart_axes(ax, grid_axis="y")
+
+    ax.plot(
+        x_idx,
+        speeds,
+        color=PRIMARY_COLOR,
+        linewidth=2.4,
+        marker="o",
+        markersize=6.5,
+        markerfacecolor=ACCENT_COLOR,
+        markeredgecolor=PRIMARY_COLOR,
+        markeredgewidth=1.4,
+        zorder=4,
+        label="Reading Speed",
+    )
+    ax.fill_between(x_idx, speeds, 0, color=PRIMARY_COLOR, alpha=0.08, zorder=2)
+
+    avg_speed = sum(speeds) / len(speeds)
+    ax.axhline(
+        avg_speed,
+        color=ACCENT_COLOR,
+        linestyle="--",
+        linewidth=1.4,
+        zorder=3,
+        label=f"Average: {avg_speed:.1f} pages/hr",
+    )
+
+    max_speed = max(speeds) if speeds else 0.0
+    ax.set_ylim(0, max(max_speed * 1.25, 10.0))
+
+    if len(periods) <= 18:
+        y_offset = max(max_speed * 0.04, 0.8)
+        for x, y in zip(x_idx, speeds):
+            ax.text(
+                x,
+                y + y_offset,
+                f"{y:.1f}",
+                ha="center",
+                va="bottom",
+                fontsize=8.3,
+                color=TEXT_DARK,
+                family=FONT_FAMILY,
+                zorder=5,
+            )
+
+    ax.set_xticks(x_idx)
+    if len(periods) > 6:
+        ax.set_xticklabels(periods, rotation=30, ha="right", fontsize=8.8, family=FONT_FAMILY)
+    else:
+        ax.set_xticklabels(periods, fontsize=9.2, family=FONT_FAMILY)
+
+    ax.set_xlabel("Period", fontsize=10, color=TEXT_MUTED, family=FONT_FAMILY, labelpad=8)
+    ax.set_ylabel(
+        "Reading Speed (pages / hour)",
+        fontsize=10,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        labelpad=8,
+    )
+    ax.set_title(
+        "Reading Speed Over Time",
+        fontsize=14,
+        fontweight="bold",
+        color=TEXT_DARK,
+        family=FONT_FAMILY,
+        loc="left",
+        pad=14,
+    )
+    ax.legend(
+        frameon=True,
+        facecolor=CARD_BG,
+        edgecolor=CARD_BORDER,
+        fontsize=8.8,
+        loc="upper right",
+    )
+
+    fig.tight_layout()
+    return fig
+
+
+def plot_pages_read_trend(period_df: Any) -> Figure:
+    """
+    Create a vertical bar chart of total pages read over time from a period summary.
+
+    Returns the Matplotlib Figure object without calling plt.show().
+    """
+    if (
+        period_df is None
+        or getattr(period_df, "empty", True)
+        or "period" not in period_df.columns
+        or "total_pages" not in period_df.columns
+    ):
+        return _empty_trend_figure("Total Pages Read Over Time")
+
+    df = period_df.copy().sort_values(by="period", ascending=True).reset_index(drop=True)
+    periods = df["period"].astype(str).tolist()
+    pages = [int(round(float(v))) for v in df["total_pages"].fillna(0)]
+    x_idx = list(range(len(periods)))
+
+    fig, ax = plt.subplots(figsize=(9.8, 4.6), dpi=120, facecolor=BG_COLOR)
+    _style_chart_axes(ax, grid_axis="y")
+
+    bars = ax.bar(
+        x_idx,
+        pages,
+        color=ACCENT_COLOR,
+        edgecolor="none",
+        width=0.58,
+        zorder=3,
+    )
+
+    max_pages = max(pages) if pages else 0
+    ax.set_ylim(0, max(max_pages * 1.22, 10))
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+
+    if len(periods) <= 18:
+        y_offset = max(max_pages * 0.025, 1.0)
+        for bar, val in zip(bars, pages):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + y_offset,
+                f"{val:,}",
+                ha="center",
+                va="bottom",
+                fontsize=8.5,
+                color=TEXT_DARK,
+                family=FONT_FAMILY,
+                zorder=4,
+            )
+
+    ax.set_xticks(x_idx)
+    if len(periods) > 6:
+        ax.set_xticklabels(periods, rotation=30, ha="right", fontsize=8.8, family=FONT_FAMILY)
+    else:
+        ax.set_xticklabels(periods, fontsize=9.2, family=FONT_FAMILY)
+
+    ax.set_xlabel("Period", fontsize=10, color=TEXT_MUTED, family=FONT_FAMILY, labelpad=8)
+    ax.set_ylabel(
+        "Total Pages Read",
+        fontsize=10,
+        color=TEXT_MUTED,
+        family=FONT_FAMILY,
+        labelpad=8,
+    )
+    ax.set_title(
+        "Total Pages Read Over Time",
+        fontsize=14,
+        fontweight="bold",
+        color=TEXT_DARK,
+        family=FONT_FAMILY,
+        loc="left",
+        pad=14,
+    )
+
+    fig.tight_layout()
+    return fig
