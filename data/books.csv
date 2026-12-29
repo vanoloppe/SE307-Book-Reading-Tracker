@@ -1,0 +1,15 @@
+id,title,author,genre,total_pages,pages_read,status,format,owned,start_date,end_date,rating,note,is_favorite
+1,Dune,Frank Herbert,Sci-Fi,688,688,Completed,Physical,True,2024-01-10,2024-02-18,5.0,Incredible world-building.,True
+2,Atomic Habits,James Clear,Self-Help,320,320,Completed,Digital,True,2024-03-05,2024-03-29,4.0,Practical tips for daily routines.,False
+3,The Silent Patient,Alex Michaelides,Mystery,336,336,Completed,Physical,False,2024-05-12,2024-06-02,4.0,Did not see that twist coming.,False
+4,Sapiens,Yuval Noah Harari,History,498,498,Completed,Digital,True,2024-08-01,2024-09-14,5.0,Changed how I view human history.,False
+5,The Hobbit,J.R.R. Tolkien,Fantasy,310,310,Completed,Physical,True,2025-01-08,2025-02-03,5.0,A cozy and timeless adventure.,True
+6,1984,George Orwell,Classic,328,328,Completed,Physical,True,2025-03-10,2025-04-01,5.0,Chilling and still relevant today.,False
+7,Educated,Tara Westover,Biography,352,352,Completed,Digital,False,2025-06-15,2025-07-20,4.0,Inspiring and emotional memoir.,False
+8,Project Hail Mary,Andy Weir,Sci-Fi,496,496,Completed,Digital,True,2025-10-02,2025-11-05,5.0,"Funny, clever, and heartwarming.",True
+9,The Alchemist,Paulo Coelho,Fiction,208,208,Completed,Physical,True,2026-01-12,2026-01-25,4.0,Short and easy to read.,False
+10,"Thinking, Fast and Slow",Daniel Kahneman,Non-Fiction,499,240,Reading,Physical,True,2026-02-10,,,Dense but very insightful.,False
+11,And Then There Were None,Agatha Christie,Mystery,272,165,Reading,Digital,True,2026-03-04,,,Gripping mystery so far.,False
+12,The Name of the Wind,Patrick Rothfuss,Fantasy,662,120,Reading,Physical,False,2026-04-01,,,Great storytelling and prose.,False
+13,Clean Code,Robert C. Martin,Non-Fiction,464,0,Want to Read,Digital,True,,,,Recommended for software courses.,False
+14,To Kill a Mockingbird,Harper Lee,Classic,336,0,Want to Read,Physical,False,,,,On my summer reading list.,False
