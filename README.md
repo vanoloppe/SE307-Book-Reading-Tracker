@@ -15,8 +15,8 @@ A Python 3 application and interactive Google Colab notebook for tracking person
 
 ## Links
 
-- **Google Colab Notebook:** `[Add Google Colab link here]`
-- **5-Minute Presentation Video (Google Drive):** `[Add Google Drive video link here]`
+- **Google Colab Notebook:** `https://colab.research.google.com/github/vanoloppe/SE307-Book-Reading-Tracker/blob/main/notebooks/project.ipynb#scrollTo=cell-5-charts`
+- **5-Minute Presentation Video (Google Drive):** `(https://drive.google.com/file/d/1fH-wOhTWge4sUfSvj52HHXr1TLnRsNha/view?usp=sharing)`
 
 ---
 
