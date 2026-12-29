@@ -11,7 +11,7 @@ A Python 3 application and interactive Google Colab notebook for tracking person
 - **Course:** SE307
 - **Name:** Elif DALMIŞ
 - **Student Number:** 230201082
-- **GitHub Username:** `vanoloppe` *(update if submitted from a different account)*
+- **GitHub Username:** `vanoloppe`
 
 ## Links
 
@@ -165,4 +165,5 @@ This is an **individual project** completed solely by **Elif DALMIŞ (230201082)
 - **Python Standard Library** — `pathlib`, `datetime`, `typing`, `math`, `html`, `os`, `sys`, `subprocess`.
 
 ### AI Tools Statement
-- **Antigravity / AI Coding Assistant** was used during development for scaffolding, modular code drafting, notebook structuring, troubleshooting, and documentation guidance. All code, data schemas, design choices, and outputs were reviewed, verified, and integrated by the student to satisfy the SE307-51 project requirements.
+- **AI Assistant (Gemini / Antigravity)** was used only as a supporting tool during development—for troubleshooting minor errors, clarifying non-Python setup steps (such as GitHub workflow and Google Colab configuration), refining Markdown documentation, and polishing chart styling.
+- The core project design, data structure, Python logic, testing, and final integration were done and verified by the student.
